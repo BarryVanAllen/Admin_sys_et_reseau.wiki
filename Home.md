@@ -1,4 +1,6 @@
-# Rapport de Troubleshooting DNS
+**# A refaire dans le format que le prof veux **
+
+### Rapport de Troubleshooting DNS
 ### 1er cas : Problème de requêtes récursives
 
 Tout d'abord, j'ai effectué un ping vers "www.google.com", mais celui-ci n’a pas abouti. Pour investiguer davantage, j’ai refait le test tout en capturant les échanges réseau avec Wireshark. J’ai pu constater que les requêtes étaient bien transmises au résolveur via le switch, mais que le résolveur refusait les requêtes.
