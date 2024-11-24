@@ -1,17 +1,17 @@
 # Rapport de Troubleshooting DNS
 ### 1er cas : Problème de requêtes récursives
 
-Tout d'abord, j'ai effectué un **ping** vers "www.google.com", mais celui-ci n’a pas abouti. Pour investiguer davantage, j’ai refait le test tout en capturant les échanges réseau avec **Wireshark**. J’ai pu constater que les requêtes étaient bien transmises au résolveur via le switch, mais que le résolveur refusait les requêtes.
+Tout d'abord, j'ai effectué un ping vers "www.google.com", mais celui-ci n’a pas abouti. Pour investiguer davantage, j’ai refait le test tout en capturant les échanges réseau avec Wireshark. J’ai pu constater que les requêtes étaient bien transmises au résolveur via le switch, mais que le résolveur refusait les requêtes.
 
-J’ai ensuite ouvert la console du résolveur pour examiner le fichier "named.conf". Après vérification, j’ai remarqué que l’adresse IP autorisée pour les requêtes récursives était incorrecte. Elle pointait sur une valeur erronée (_192.168.1.0_), que j’ai corrigée en "_192.168.0.0_".
+J’ai ensuite ouvert la console du résolveur pour examiner le fichier "named.conf". Après vérification, j’ai remarqué que l’adresse IP autorisée pour les requêtes récursives était incorrecte. Elle pointait sur une valeur erronée (192.168.1.0), que j’ai corrigée en "192.168.0.0".
 
-J'ai redémarré le service avec la commande "**service named restart**"
+J'ai redémarré le service avec la commande "service named restart"
 
-le **ping** vers "www.woodytoys.lab" a fonctionné correctement.
+le ping vers "www.woodytoys.lab" a fonctionné correctement.
 
 ### ## 2ème cas : Problème d’écoute des requêtes externes
 
-J’ai testé un **ping** vers "www.google.com", qui fonctionnait parfaitement. Cependant, le même test vers "www.woodytoys.lab" a échoué avec l’erreur "_Name or service not known_". Un test avec nslookup a renvoyé :
+J’ai testé un ping vers "www.google.com", qui fonctionnait parfaitement. Cependant, le même test vers "www.woodytoys.lab" a échoué avec l’erreur "_Name or service not known_". Un test avec nslookup a renvoyé :
 
 "_NXDOMAIN_
 _Server can't find www.woodytoys.lab._"
@@ -22,7 +22,7 @@ Pour corriger cela, j’ai modifié la directive listen-on en :
 
 "_listen-on { any; };_"
 
-Après avoir redémarré le service avec : **service named restart**
+Après avoir redémarré le service avec : service named restart
 
 Le problème a été résolu et le ping vers "www.woodytoys.lab" a fonctionné.
 
@@ -49,7 +49,7 @@ zone "0.168.192.in-addr.arpa" IN {
     forward only;
 };
 
-J’ai ensuite utilisé la commande **named-checkconf** pour vérifier la validité de la configuration. Une fois confirmé qu’il n’y avait aucune erreur, j’ai redémarré le service avec : **service named restart**
+J’ai ensuite utilisé la commande **named-checkconf** pour vérifier la validité de la configuration. Une fois confirmé qu’il n’y avait aucune erreur, j’ai redémarré le service avec : service named restart .
 
 Enfin, un test avec **nslookup** et ping vers "www.woodytoys.lab" a confirmé que le problème était résolu.
 
