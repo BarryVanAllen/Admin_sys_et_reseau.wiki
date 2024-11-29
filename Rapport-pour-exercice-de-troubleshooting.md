@@ -10,7 +10,7 @@ Disclamer : Dans tous les fichiers de configuration, il n'y avait pas les mentio
 Cela montre que les paquets partent bien vers le resolver (J'ai fait un ifconfig eth0 pour voir l'adresse IP du resolver), mais que les requêtes sont refusées par le resolver.
 
 **deuxième outils** : nslookup www.google.com (fait depuis le PC client 'direction') qui me répond "Got recursion not available from 192.168.0.2" et que la connexion est refusée.
-Troisième outil : netstat -nltpu qui m'indique sur quel port, quel programme écoute, et le programme avec le PID correspondant à dhcpd écoute sur tous les ports.
+**Troisième outil **: netstat -nltpu qui m'indique sur quel port, quel programme écoute, et le programme avec le PID correspondant à dhcpd écoute sur tous les ports.
 Grâce à ces résultats, je déduis qu'il y a un problème avec le resolver et plus particulièrement son fichier de configuration named.conf.
 
 ### Description du problème : 
@@ -30,11 +30,11 @@ Les PC clients savent atteindre des sites comme Google, mais pas woodytoys.lab.
 Le ping vers "www.google.com" fonctionne, mais le ping vers "www.woodytoys.lab" échoue avec l’erreur "Name or service not known".
 
 ### Collecte des symptômes : 
-Premier outil : nslookup www.woodytoys.lab (fait depuis le PC client 'direction') et ça renvoie "NXDOMAIN Server can't find www.woodytoys.lab."
-Deuxième outil : Wireshark. Pour être sûr que ce soit le SOA, j'ai fait une analyse Wireshark du PC client "direction", et j'aperçois que les paquets partent bien et arrivent bien au resolver, qui les accepte mais répond qu'il n'y a pas de serveur pour www.woodytoys.lab.
+**Premier outil** : nslookup www.woodytoys.lab (fait depuis le PC client 'direction') et ça renvoie "NXDOMAIN Server can't find www.woodytoys.lab."
+**Deuxième outil** : Wireshark. Pour être sûr que ce soit le SOA, j'ai fait une analyse Wireshark du PC client "direction", et j'aperçois que les paquets partent bien et arrivent bien au resolver, qui les accepte mais répond qu'il n'y a pas de serveur pour www.woodytoys.lab.
 ![Capture d’écran du 2024-11-29 02-07-49](https://github.com/user-attachments/assets/dfdd38ec-e49c-48fa-b29a-27ab0af41487)
 
-Troisème outils : ifconfig eth0 sur le SOA pour vérifier que son adresse IP est correcte, et elle l'est.
+**Troisème outils** : ifconfig eth0 sur le SOA pour vérifier que son adresse IP est correcte, et elle l'est.
 
 Deux hypothèses me viennent à l'esprit :
 - Le resolver n'a pas de zone www.woodytoys.lab dans son fichier named.conf ou il est mal configuré.
@@ -60,8 +60,8 @@ C'est le même problème que le deuxième cas. Les PC clients savent atteindre d
 Le ping vers "www.google.com" fonctionne, mais le ping vers "www.woodytoys.lab" échoue avec l’erreur "Name or service not known".
 
 ### Collecte des symptômes :
-Premier outil : Je fais un dig www.woodytoys.lab qui retourne "NXDOMAIN", en clair il ne trouve pas de serveur DNS pour ce domaine.
-Deuxième outil : ifconfig eth0 pour vérifier si l'adresse IP est correcte, et oui, elle l'est.
+**Premier outil** : Je fais un dig www.woodytoys.lab qui retourne "NXDOMAIN", en clair il ne trouve pas de serveur DNS pour ce domaine.
+**Deuxième outil** : ifconfig eth0 pour vérifier si l'adresse IP est correcte, et oui, elle l'est.
 
 Deux hypothèses me viennent à l'esprit :
 - Le resolver n'a pas de zone www.woodytoys.lab dans son fichier named.conf ou il est mal configuré.
@@ -74,5 +74,5 @@ J’ai donc ajouté les configurations suivantes :zone "woodytoys.lab" IN { type
 
 zone "0.168.192.in-addr.arpa" IN { type forward; forwarders { 192.168.0.3; }; forward only; };
 
-jJ’ai ensuite utilisé la commande named-checkconf pour vérifier la validité de la configuration. Une fois confirmé qu’il n’y avait aucune erreur, j’ai redémarré le service avec service named restart.
+J’ai ensuite utilisé la commande named-checkconf pour vérifier la validité de la configuration. Une fois confirmé qu’il n’y avait aucune erreur, j’ai redémarré le service avec service named restart.
 Enfin, un test avec nslookup et un ping vers "www.woodytoys.lab" ont confirmé que le problème était résolu.
