@@ -10,6 +10,7 @@ Disclamer : Dans tous les fichiers de configuration, il n'y avait pas les mentio
 Cela montre que les paquets partent bien vers le resolver (J'ai fait un ifconfig eth0 pour voir l'adresse IP du resolver), mais que les requêtes sont refusées par le resolver.
 
 **deuxième outils** : nslookup www.google.com (fait depuis le PC client 'direction') qui me répond "Got recursion not available from 192.168.0.2" et que la connexion est refusée.
+
 **Troisième outil **: netstat -nltpu qui m'indique sur quel port, quel programme écoute, et le programme avec le PID correspondant à dhcpd écoute sur tous les ports.
 Grâce à ces résultats, je déduis qu'il y a un problème avec le resolver et plus particulièrement son fichier de configuration named.conf.
 
