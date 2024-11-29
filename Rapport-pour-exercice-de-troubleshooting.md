@@ -1,3 +1,6 @@
+Etudiant : Théo Cahuzac HE202349 
+classe : 2TL2 
+Date : 29-11-2024
 Disclamer : Dans tous les fichiers de configuration, il n'y avait pas les mentions "forward only;" dans le fichier named.conf du resolver. Dans certains cas, cela fonctionnait sans, mais dans d'autres cas, comme pour le deuxième dépannage, cela ne fonctionnait pas et il fallait les rajouter.
 
 ## Premier cas :
