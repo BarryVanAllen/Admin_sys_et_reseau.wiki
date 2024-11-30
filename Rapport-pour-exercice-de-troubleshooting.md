@@ -1,8 +1,8 @@
-Etudiant : Théo Cahuzac HE202349 
+Théo Cahuzac
 
-classe : 2TL2 
+2TL2 
 
-Date : 29-11-2024
+29-11-2024
 
 Disclamer : Dans tous les fichiers de configuration, il n'y avait pas les mentions "forward only;" dans le fichier named.conf du resolver. Dans certains cas, cela fonctionnait sans, mais dans d'autres cas, comme pour le deuxième dépannage, cela ne fonctionnait pas et il fallait les rajouter.
 
@@ -18,6 +18,7 @@ Cela montre que les paquets partent bien vers le resolver (J'ai fait un ifconfig
 **deuxième outils** : nslookup www.google.com (fait depuis le PC client 'direction') qui me répond "Got recursion not available from 192.168.0.2" et que la connexion est refusée.
 
 **Troisième outil **: netstat -nltpu qui m'indique sur quel port, quel programme écoute, et le programme avec le PID correspondant à dhcpd écoute sur tous les ports.
+
 Grâce à ces résultats, je déduis qu'il y a un problème avec le resolver et plus particulièrement son fichier de configuration named.conf.
 
 ### Description du problème : 
