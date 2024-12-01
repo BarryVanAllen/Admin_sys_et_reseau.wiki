@@ -39,17 +39,17 @@ Le ping vers "www.google.com" fonctionne, mais le ping vers "www.woodytoys.lab" 
 
 ### Collecte des symptômes : 
 **Premier outil** : nslookup www.woodytoys.lab (fait depuis le PC client 'direction') et ça renvoie "NXDOMAIN Server can't find www.woodytoys.lab."
-**Deuxième outil** : Wireshark. Pour être sûr que ce soit le SOA, j'ai fait une analyse Wireshark du PC client "direction", et j'aperçois que les paquets partent bien et arrivent bien au resolver, qui les accepte mais répond qu'il n'y a pas de serveur pour www.woodytoys.lab.
+
+**Deuxième outil** :Wireshark. Pour être sûr que ce soit le SOA, j'ai fait une analyse Wireshark du PC client "direction", et j'aperçois que les paquets partent bien et arrivent bien au resolver, qui les accepte mais répond qu'il n'y a pas de serveur pour www.woodytoys.lab.
 ![Capture d’écran du 2024-11-29 02-07-49](https://github.com/user-attachments/assets/dfdd38ec-e49c-48fa-b29a-27ab0af41487)
 
-**Troisème outils** : ifconfig eth0 sur le SOA pour vérifier que son adresse IP est correcte, et elle l'est.
+Troisème outils : ifconfig eth0 sur le SOA pour vérifier que son adresse IP est correcte, et elle l'est.
 
-Deux hypothèses me viennent à l'esprit :
-- Le resolver n'a pas de zone www.woodytoys.lab dans son fichier named.conf ou il est mal configuré.
-- Le SOA a été mal configuré, et soit il n'écoute pas sur les bons ports, soit les zones ont été mal configurées, etc.
+_**Quatrième outils** : Je fait un netstat -nltpu pour voir sur quel port le soa écoute et je vois que le soa n'écoute que son adresse locale : "127.0.0.1:53" Donc l'hypothèse la plus probable est que il ne prend pas en compte les requêtes des autres machines du réseau car il n'écoute que sur le port 53 venant de l'adresse 127.0.0.1 qui fait référence a la machine elle même._
 
 
 ### Description du problème : 
+_Comme énoncé ci-dessus, le soa ne répond à aucune requête tout simplement parce que il n'écoute que les requêtes qui émane de lui même (127.0.0.1) et donc il n'écoute pas sur les bon ports mais bien que sur ceux qui concerne cette adresse._
 
 J'ai vérifié le fichier named.conf du serveur SOA. Dans la directive "listen-on", seule l’adresse IP "127.0.0.1" (boucle locale) était configurée. Cela signifiait que le serveur SOA n’écoutait que les requêtes provenant de la machine elle-même, ce qui empêchait les requêtes des autres machines d'être entendues.
 
@@ -68,15 +68,19 @@ C'est le même problème que le deuxième cas. Les PC clients savent atteindre d
 Le ping vers "www.google.com" fonctionne, mais le ping vers "www.woodytoys.lab" échoue avec l’erreur "Name or service not known".
 
 ### Collecte des symptômes :
-**Premier outil** : Je fais un dig www.woodytoys.lab qui retourne "NXDOMAIN", en clair il ne trouve pas de serveur DNS pour ce domaine.
-**Deuxième outil** : ifconfig eth0 pour vérifier si l'adresse IP est correcte, et oui, elle l'est.
+Premier outil : Depuis le pc client "Direction" je fais un dig www.woodytoys.lab qui retourne "NXDOMAIN", en clair il ne trouve pas de serveur DNS pour ce domaine.
+**Et quand je fait dig depuis le resolver même chose mais si je le fait depuis le soa ca fonctionne, cela me retourne NOERROR, donc quelque chose bloc les requêtes entre le résolver et le soa**
 
-Deux hypothèses me viennent à l'esprit :
-- Le resolver n'a pas de zone www.woodytoys.lab dans son fichier named.conf ou il est mal configuré.
-- Le SOA a été mal configuré, et soit il n'écoute pas sur les bons ports, soit les zones ont été mal configurées, etc.
+**Deuxième outil** : _J'utilise wireshark pour regarder les paquets entre le resolver et le switch puis entre le switch et le soa. _
+_Quand je fait dig www.woodytoys.lab depuis le pc client, les paquets dns sont visible et on peut voir la requête du pc client (192.168.0.10) vers le resolver (192.168.0.2)_
+_alors que quand je fait ce même dig (que ce soit depuis le resolver ou le pc client) aucun paquet n'est visible, cad qu'aucun paquet n'est envoyé vers le soa._
+
+_Une hypothèse est valable, le resolver ne forward pas ou en tout cas n'envoie rien au soa. Ce qui peux vouloir dire que la zone woodytoys.lab n'est pas configurée ou mal configuré._
 
 ### Description du problème : 
-J'ai vérifié le fichier named.conf du serveur SOA. Tout allait bien, donc j'ai vérifié dans le fichier named.conf du resolver, et en effet, ma première hypothèse était correcte : dans le fichier, les zones woodytoys.lab et 0.168.192.in-addr.arpa n’étaient pas définies.
+**Comme dit plus haut, les requêtes dns sont bien envoyer du pc client vers le resolver, mais une fois au resolver celui-ci qui n'a pas de zone woodytoys.lab ne sais pas ou forwarder la requête car c'est bien la zone dans le fichier de configuration qui décrit pour qu'elle nom de domaine, quoi faire. Et donc il dit tout simplement qu'il n'a pas de serveur pour ce nom de domaine.**
+
+J'ai vérifié dans le fichier named.conf du resolver, et en effet, mon hypothèse était correcte : dans le fichier, les zones woodytoys.lab et 0.168.192.in-addr.arpa n’étaient pas définies.
 
 J’ai donc ajouté les configurations suivantes :zone "woodytoys.lab" IN { type forward; forwarders { 192.168.0.3; }; forward only; };
 
