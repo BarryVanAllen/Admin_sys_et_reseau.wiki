@@ -73,12 +73,14 @@ Premier outil : Depuis le pc client "Direction" je fais un dig www.woodytoys.lab
 
 **Deuxième outil** : _J'utilise wireshark pour regarder les paquets entre le resolver et le switch puis entre le switch et le soa. _
 _Quand je fait dig www.woodytoys.lab depuis le pc client, les paquets dns sont visible et on peut voir la requête du pc client (192.168.0.10) vers le resolver (192.168.0.2)_
-_alors que quand je fait ce même dig (que ce soit depuis le resolver ou le pc client) aucun paquet n'est visible, cad qu'aucun paquet n'est envoyé vers le soa._
+![Capture d’écran du 2024-12-01 07-04-03](https://github.com/user-attachments/assets/c63d8b52-9a23-482b-bedf-fb1cfaa509a9)
+
+_alors que quand je fait ce même dig (que ce soit depuis le resolver ou le pc client) et que j'analyse le réseau entre le soa et le switch, aucun paquet n'est visible, cad qu'aucun paquet n'est envoyé vers le soa._
 
 _Une hypothèse est valable, le resolver ne forward pas ou en tout cas n'envoie rien au soa. Ce qui peux vouloir dire que la zone woodytoys.lab n'est pas configurée ou mal configuré._
 
 ### Description du problème : 
-**Comme dit plus haut, les requêtes dns sont bien envoyer du pc client vers le resolver, mais une fois au resolver celui-ci qui n'a pas de zone woodytoys.lab ne sais pas ou forwarder la requête car c'est bien la zone dans le fichier de configuration qui décrit pour qu'elle nom de domaine, quoi faire. Et donc il dit tout simplement qu'il n'a pas de serveur pour ce nom de domaine.**
+_Comme dit plus haut, les requêtes dns sont bien envoyer du pc client vers le resolver, mais une fois au resolver celui-ci qui n'a pas de zone woodytoys.lab ne sais pas ou forwarder la requête car c'est bien la zone dans le fichier de configuration qui décrit pour qu'elle nom de domaine, quoi faire. Et donc il dit tout simplement qu'il n'a pas de serveur pour ce nom de domaine._
 
 J'ai vérifié dans le fichier named.conf du resolver, et en effet, mon hypothèse était correcte : dans le fichier, les zones woodytoys.lab et 0.168.192.in-addr.arpa n’étaient pas définies.
 
