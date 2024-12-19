@@ -1,11 +1,11 @@
 DISCLAMER : j'ai utilisé le labo GNS3 web pour avoir plus facile a identifier et expliquer les traces wireshark et aussi parce que je n'arrivais pas à le faire avec mon vrai pc.
 
-![Capture d’écran du 2024-12-19 12-01-21](https://github.com/user-attachments/assets/dde1e109-b777-4f2a-9cde-349893ae6233)
 
 
 # Pour SMTP
 
 Dans un premier temps, nous pouvons apercevoir les différentes étapes du protocole SMTP qui rappelons le est le protocole qui etablit une connection entre le MTA source et le MTA de destination pour envoyer le mail (et aussi du MUA source au MTA source).
+![Capture d’écran du 2024-12-19 12-01-21](https://github.com/user-attachments/assets/dde1e109-b777-4f2a-9cde-349893ae6233)
 
 la trame n°4 est juste après la connection telnet et le serveur dit ok je suis prêt a échanger.
 
