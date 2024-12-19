@@ -1,4 +1,6 @@
-DISCLAMER : j'ai utilisé le labo GNS3 web pour avoir plus facile a identifier et expliquer les traces wireshark et aussi parce que je n'arrivais pas à le faire avec mon vrai pc.
+**DISCLAMER :** j'ai utilisé le labo GNS3 web pour avoir plus facile a identifier et expliquer les traces wireshark et aussi parce que je n'arrivais pas à le faire avec mon vrai pc.
+
+**J'ai utilisé ChatGPT pour corriger les fautes éventuel de grammaire et d'orthographe. Et seulement dans ce but.**
 
 
 
@@ -44,7 +46,14 @@ Trame n°27 le serveur dit ok c'est bon
 trame 29 la session SMTP est fini avec la commande QUIT
 le serveur envoie 221 2.0.0. BYE pour indiquer que la session est bien terminer proprement
 
+Explication dans les grandes lignes :
+Nous pouvons observer les différentes étapes principales du protocole SMTP. Tout d'abord, il y a l'établissement de la connexion entre le MUA source (l'application où le mail est rédigé) et le MTA source (le serveur de messagerie de l'expéditeur).
 
+Ensuite, l'expéditeur fournit son adresse e-mail, suivie de celle du destinataire. L'en-tête se termine par la séquence <CR><LF>.<CR><LF>, signalant la fin de l'en-tête et le début du contenu du corps du mail, désigné par la commande DATA.
+
+Le corps de l'e-mail contient des informations telles que la ligne d'objet (Subject line), la date, et éventuellement des détails sur l'expéditeur. Ces informations sont suivies du contenu principal de l'e-mail.
+
+Enfin, le serveur répond pour indiquer que tout a été correctement reçu et traité.
 
 # POUR IMAP
 
@@ -77,8 +86,8 @@ On a ensuite le fameux ACK du client qui confirme la réception.
 ![Capture d’écran du 2024-12-19 14-06-23](https://github.com/user-attachments/assets/88da6407-ddc4-45d5-9c10-14aaabfaaa47)
 
 
-
 La suite est la même que précédemment.
 
 Puis, la fin de la conversation entre le client et le serveur avec FIN, ACK.
+
 
